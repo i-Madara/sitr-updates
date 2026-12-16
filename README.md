@@ -55,6 +55,7 @@
 
 يرفض ستر أي `feed.json` لا يطابق توقيعه في `feed.sig` المفتاحَ العام المكتوب داخل التطبيق، ويرفض أي ملف أقدم من الذي عنده. لذلك لا يستطيع من يصل إلى حساب GitHub وحده أن يرسل شيئاً إلى الهواتف.
 
-- ضع المفتاح الخاص (ملف `feed-private.pem` كاملاً) في سرّ باسم `FEED_SIGNING_KEY` في مستودع التحديثات: Settings > Secrets and variables > Actions.
+- ليس في هذا المستودع سرّ للتوقيع. يتحقق GitHub من الملفات فقط، ثم يبني من يحمل المفتاح الخاص (ملف `FEED_SIGNING_KEY.pem`) الملف ويوقّعه على جهازه: `python3 build_feed.py` ثم `FEED_SIGNING_KEY="$(cat FEED_SIGNING_KEY.pem)" python3 sign_feed.py`، ويرفع `feed.json` و`feed.sig`. يكفي أن تطلب ذلك من Claude بعد إضافة التحديث.
+- إن أردت أن يوقّع GitHub تلقائياً، ضع المفتاح في سرّ باسم `FEED_SIGNING_KEY`: Settings > Secrets and variables > Actions.
 - احتفظ بنسخة منه خارج GitHub. إذا ضاع، يلزم مفتاح جديد وإصدار جديد من ستر يحمل مفتاحه العام.
 - لا تعدّل `feed.json` أو `feed.sig` يدوياً.

@@ -1,9 +1,9 @@
 name: Privacy updates
 
 # Checks every privacy update file, and on main rebuilds and signs feed.json, the file
-# Sitr downloads. Needs the FEED_SIGNING_KEY secret (the private key whose public half
-# is FeedSignature.PUBLIC_KEY in Sitr). Without it nothing is published: Sitr ignores
-# a feed that isn't signed.
+# Sitr downloads, when the FEED_SIGNING_KEY secret is set. Without the secret it only
+# checks the files: then whoever holds the key runs build_feed.py and sign_feed.py and
+# pushes feed.json and feed.sig. Sitr ignores a feed that isn't signed.
 
 on:
   push:
@@ -33,6 +33,10 @@ jobs:
         env:
           FEED_SIGNING_KEY: ${{ secrets.FEED_SIGNING_KEY }}
         run: |
+          if [ -z "$FEED_SIGNING_KEY" ]; then
+            echo "::notice::No FEED_SIGNING_KEY secret: files checked, feed.json left for signing by hand"
+            exit 0
+          fi
           python3 build_feed.py
           if git diff --quiet -- feed.json && git ls-files --error-unmatch feed.json feed.sig >/dev/null 2>&1; then
             echo "feed.json unchanged"
