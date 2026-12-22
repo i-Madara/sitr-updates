@@ -1,0 +1,33 @@
+{
+  "_about": "Which products in CISA's Known Exploited Vulnerabilities catalog Sitr warns about. vendor and product are regular expressions matched against the catalog's vendorProject and product, ignoring case. skip_if drops an entry whose description matches (holes for desktops only). A system hole is kept only when a Google Android bulletin names its fix, unless fallback_month_added is true (makers that publish their own bulletin).",
+  "system": [
+    {"vendor": "^(Android|Google)$", "product": "Android|Pixel|Framework|Kernel"},
+    {"vendor": "^Samsung$", "product": "Mobile|Android|Exynos", "fallback_month_added": true},
+    {"vendor": "^Qualcomm$", "product": "Chipset|Snapdragon"},
+    {"vendor": "^Arm$", "product": "Mali|GPU"},
+    {"vendor": "^Imagination", "product": "."},
+    {"vendor": "^Linux$", "product": "Kernel"}
+  ],
+  "apps": [
+    {
+      "vendor": "^Google$",
+      "product": "Chrom|Skia|V8|ANGLE|Dawn",
+      "skip_if": "\\bon (Windows|macOS|Mac|iOS|ChromeOS|Linux)\\b",
+      "packages": [
+        "com.android.chrome",
+        "com.google.android.webview",
+        "com.chrome.beta",
+        "com.brave.browser",
+        "com.microsoft.emmx",
+        "com.opera.browser",
+        "com.sec.android.app.sbrowser",
+        "com.kiwibrowser.browser"
+      ]
+    },
+    {"vendor": "^(Meta|Meta Platforms|Facebook|WhatsApp)", "product": "WhatsApp", "skip_if": "\\b(iOS|macOS|Windows|Desktop)\\b", "packages": ["com.whatsapp", "com.whatsapp.w4b"]},
+    {"vendor": "^Mozilla$", "product": "Firefox", "skip_if": "\\bon (Windows|macOS|Mac|iOS|Linux)\\b", "packages": ["org.mozilla.firefox", "org.mozilla.firefox_beta", "org.mozilla.focus"]},
+    {"vendor": "^Telegram", "product": ".", "packages": ["org.telegram.messenger", "org.telegram.messenger.web"]},
+    {"vendor": "^Zoom", "product": ".", "skip_if": "\\b(Windows|macOS|Linux)\\b", "packages": ["us.zoom.videomeetings"]},
+    {"vendor": "^Opera$", "product": ".", "skip_if": "\\bon (Windows|macOS|Mac|Linux)\\b", "packages": ["com.opera.browser"]}
+  ]
+}

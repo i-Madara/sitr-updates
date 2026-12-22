@@ -1,0 +1,58 @@
+name: Security feed
+
+# Every day: reads Google's Android security bulletins and CISA's list of exploited
+# vulnerabilities, and rebuilds and signs security.json, the free feed Sitr reads.
+# It commits only when something changed. Needs the SECURITY_SIGNING_KEY secret; without
+# it the job only checks the files, because Sitr ignores an unsigned feed.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  push:
+    branches: [ "main" ]
+    paths: [ "security/**" ]
+  pull_request:
+    paths: [ "security/**" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-feed
+  cancel-in-progress: false
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the files
+        run: python3 security/build_security.py --check
+      - name: Rebuild and sign security.json
+        if: github.event_name != 'pull_request'
+        env:
+          SECURITY_SIGNING_KEY: ${{ secrets.SECURITY_SIGNING_KEY }}
+        run: |
+          if [ -z "$SECURITY_SIGNING_KEY" ]; then
+            echo "::warning::No SECURITY_SIGNING_KEY secret: files checked, security.json not published"
+            exit 0
+          fi
+          pip install --quiet "cryptography==44.0.0"
+          python3 security/build_security.py
+          if git diff --quiet -- security.json security.sig && git ls-files --error-unmatch security.json security.sig >/dev/null 2>&1; then
+            echo "nothing new"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add security.json security.sig
+          git commit -m "Update the security feed"
+          git pull --rebase --quiet
+          git push
