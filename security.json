@@ -1,0 +1,99 @@
+{
+ "android": {
+  "latest_patch": "2026-12-05",
+  "published": "2026-12-07",
+  "url": "https://source.android.com/docs/security/bulletin/2026/2026-12-01"
+ },
+ "issued": 1797964096,
+ "upcoming": [],
+ "urgent": [
+  {
+   "added": "2026-12-16",
+   "id": "CVE-2024-3157",
+   "kind": "app",
+   "packages": [
+    "com.android.chrome",
+    "com.brave.browser",
+    "com.chrome.beta",
+    "com.google.android.webview",
+    "com.kiwibrowser.browser",
+    "com.microsoft.emmx",
+    "com.opera.browser",
+    "com.sec.android.app.sbrowser"
+   ],
+   "product": "Google Chromium",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-3157"
+  },
+  {
+   "added": "2026-12-09",
+   "id": "CVE-2026-23871",
+   "kind": "app",
+   "packages": [
+    "com.whatsapp",
+    "com.whatsapp.w4b"
+   ],
+   "product": "Meta Platforms WhatsApp",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-23871"
+  },
+  {
+   "added": "2026-11-10",
+   "id": "CVE-2026-125350",
+   "kind": "app",
+   "packages": [
+    "com.android.chrome",
+    "com.brave.browser",
+    "com.chrome.beta",
+    "com.google.android.webview",
+    "com.kiwibrowser.browser",
+    "com.microsoft.emmx",
+    "com.opera.browser",
+    "com.sec.android.app.sbrowser"
+   ],
+   "product": "Google Chromium",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-125350"
+  },
+  {
+   "added": "2026-09-18",
+   "fixed_patch": "2026-03-05",
+   "id": "CVE-2025-39682",
+   "kind": "system",
+   "product": "Linux Kernel",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-39682"
+  },
+  {
+   "added": "2026-09-09",
+   "id": "CVE-2026-87491",
+   "kind": "app",
+   "packages": [
+    "com.android.chrome",
+    "com.brave.browser",
+    "com.chrome.beta",
+    "com.google.android.webview",
+    "com.kiwibrowser.browser",
+    "com.microsoft.emmx",
+    "com.opera.browser",
+    "com.sec.android.app.sbrowser"
+   ],
+   "product": "Google Chromium V8",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-87491"
+  },
+  {
+   "added": "2026-09-04",
+   "id": "CVE-2026-85046",
+   "kind": "app",
+   "packages": [
+    "com.android.chrome",
+    "com.brave.browser",
+    "com.chrome.beta",
+    "com.google.android.webview",
+    "com.kiwibrowser.browser",
+    "com.microsoft.emmx",
+    "com.opera.browser",
+    "com.sec.android.app.sbrowser"
+   ],
+   "product": "Google Chromium V8",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-85046"
+  }
+ ],
+ "version": 1
+}
