@@ -6,6 +6,7 @@ Runs every day on GitHub Actions. It reads:
   - Google's Android security bulletins (source.android.com): the newest patch level,
     which CVEs each patch level fixes, and the ones Google says are being exploited.
   - CISA's Known Exploited Vulnerabilities catalog: holes attackers already use.
+  - NVD: when each app hole's fix came out (its CVE's publication date).
   - apps.json here: which KEV products are Android itself, and which are apps on phones.
   - upcoming/*.md here: updates whose day was announced officially, written by hand.
 
@@ -28,6 +29,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -38,6 +40,10 @@ SIG = os.path.join(ROOT, "security.sig")
 
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 BULLETIN_URL = "https://source.android.com/docs/security/bulletin/{y}/{y}-{m:02d}-01"
+NVD_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId={cve}"
+# NVD allows 5 requests in 30 seconds without a key
+NVD_PAUSE_S = 6.5
+NVD_MAX_PER_RUN = 40
 
 # how far back the feed goes: a hole older than this is old news, and its fix is in
 # every phone that still gets updates
@@ -188,7 +194,35 @@ def matches(rule, vuln):
     return not (skip and re.search(skip, text, re.I))
 
 
-def build_urgent(kev, bulletins, rules, today):
+def fix_dates(src, cves, known):
+    """When each app hole's fix came out: the CVE's publication date in NVD.
+
+    CISA often lists a hole long after it was fixed (CVE-2024-3157 was listed in December
+    2026), so without this Sitr would warn about apps updated many times since. Dates
+    already in yesterday's feed are reused; NVD is asked only for new ones.
+    """
+    out, asked = {}, 0
+    for cve in sorted(cves):
+        if cve in known:
+            out[cve] = known[cve]
+            continue
+        if asked >= NVD_MAX_PER_RUN:
+            continue
+        if asked and not src.fixtures:
+            time.sleep(NVD_PAUSE_S)
+        asked += 1
+        try:
+            page = src.get(NVD_URL.format(cve=cve))
+            vulns = json.loads(page).get("vulnerabilities", []) if page else []
+            published = vulns[0]["cve"]["published"][:10] if vulns else ""
+            if DATE.match(published):
+                out[cve] = published
+        except Exception as e:
+            print("::warning::NVD date for %s unavailable: %s" % (cve, e))
+    return out
+
+
+def build_urgent(kev, bulletins, rules, today, src=None, known_fixed=None):
     oldest = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
     fixed_in = {}
     for b in reversed(bulletins):  # oldest first, so the newest bulletin wins
@@ -216,6 +250,13 @@ def build_urgent(kev, bulletins, rules, today):
             continue
         out[cve] = {"id": cve, "kind": "system", "product": product, "added": added,
                     "fixed_patch": fixed, "url": "https://nvd.nist.gov/vuln/detail/" + cve}
+    apps = [u for u in out.values() if u["kind"] == "app"]
+    if src is not None and apps:
+        dates = fix_dates(src, [u["id"] for u in apps], known_fixed or {})
+        for u in apps:
+            d = dates.get(u["id"])
+            if d and d <= u["added"]:
+                u["fixed"] = d
     # holes Google itself says are being exploited, even before CISA lists them
     for b in bulletins:
         added = b["published"] or b["levels"][0]
@@ -334,7 +375,8 @@ def main(argv):
             "url": newest["url"],
         }.items() if v}
     if bulletins is not None and kev is not None:
-        feed["urgent"] = build_urgent(kev, bulletins, rules, today)
+        known = {u["id"]: u["fixed"] for u in old.get("urgent", []) if u.get("fixed")}
+        feed["urgent"] = build_urgent(kev, bulletins, rules, today, src, known)
     elif not old:
         print("::error::no source reachable and no previous feed")
         return 1
